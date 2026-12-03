@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_421887
+open Real
 
 private def bump (v : ℚ) : ℚ := min v (1 / 2) * (1 - min v (1 / 2))
 private def msq (a b : ℚ) : ℚ := max (a ^ 2) (b ^ 2)
@@ -42,48 +43,48 @@ private lemma covers_unit : covers 0 1 11 = true := by decide +kernel
 theorem OMA.solution : type_of% @OMA.S_mo_421887.main := by
   intro t x ht
   dsimp only
-  set s := Real.sin x ^ 2
+  set s := sin x ^ 2
   have hs0 : 0 ≤ s := sq_nonneg _
-  have hs1 : s ≤ 1 := by nlinarith [Real.sin_sq_add_cos_sq x, sq_nonneg (Real.cos x)]
+  have hs1 : s ≤ 1 := by nlinarith [sin_sq_add_cos_sq x, sq_nonneg (cos x)]
   obtain ⟨l, h, hl, hh, hlt⟩ := covers_sound 11 covers_unit (by simpa using hs0) (by simpa using hs1)
-  have h2x : Real.sin (2 * x) ^ 2 = 4 * s * (1 - s) := by
-    rw [Real.sin_two_mul]; linear_combination 4 * s * Real.sin_sq_add_cos_sq x
-  have h3x : Real.sin (3 * x) ^ 2 = s * (3 - 4 * s) ^ 2 := by
-    rw [Real.sin_three_mul]; dsimp [s]; ring
-  have h4x : Real.sin (4 * x) ^ 2 = 4 * (1 - 2 * s) ^ 2 * (1 - (1 - 2 * s) ^ 2) := by
-    have : Real.sin (4 * x) ^ 2 = 4 * Real.sin (2 * x) ^ 2 * (1 - Real.sin (2 * x) ^ 2) := by
-      rw [show 4 * x = 2 * (2 * x) by ring, Real.sin_two_mul]
-      linear_combination 4 * Real.sin (2 * x) ^ 2 * Real.sin_sq_add_cos_sq (2 * x)
+  have h2x : sin (2 * x) ^ 2 = 4 * s * (1 - s) := by
+    rw [sin_two_mul]; linear_combination 4 * s * sin_sq_add_cos_sq x
+  have h3x : sin (3 * x) ^ 2 = s * (3 - 4 * s) ^ 2 := by
+    rw [sin_three_mul]; dsimp [s]; ring
+  have h4x : sin (4 * x) ^ 2 = 4 * (1 - 2 * s) ^ 2 * (1 - (1 - 2 * s) ^ 2) := by
+    have : sin (4 * x) ^ 2 = 4 * sin (2 * x) ^ 2 * (1 - sin (2 * x) ^ 2) := by
+      rw [show 4 * x = 2 * (2 * x) by ring, sin_two_mul]
+      linear_combination 4 * sin (2 * x) ^ 2 * sin_sq_add_cos_sq (2 * x)
     rw [this, h2x]; ring
-  set p := 4 * t * (1 - t) * Real.sin (4 * x) ^ 2
-  set u := 4 * Real.sin (3 * x) ^ 2 * (p * (1 - p))
+  set p := 4 * t * (1 - t) * sin (4 * x) ^ 2
+  set u := 4 * sin (3 * x) ^ 2 * (p * (1 - p))
   have hp0 : 0 ≤ p := mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) ht.1) (sub_nonneg.mpr ht.2)) (sq_nonneg _)
   have hp1 : p ≤ 1 := by
-    have : Real.sin (4 * x) ^ 2 ≤ 1 := by nlinarith [Real.sin_sq_add_cos_sq (4 * x), sq_nonneg (Real.cos (4 * x))]
+    have : sin (4 * x) ^ 2 ≤ 1 := by nlinarith [sin_sq_add_cos_sq (4 * x), sq_nonneg (cos (4 * x))]
     nlinarith [sq_nonneg (2 * t - 1)]
   have hp_le : p ≤ b₄ l h := by
-    have h4le : Real.sin (4 * x) ^ 2 ≤ b₄ l h := by
+    have h4le : sin (4 * x) ^ 2 ≤ b₄ l h := by
       unfold b₄; push_cast; rw [h4x]
       linarith [bump_le (msq_le (z := 1 - 2 * s) (c := 1 - 2 * h) (d := 1 - 2 * l) (by push_cast; linarith) (by push_cast; linarith))]
-    nlinarith [sq_nonneg (2 * t - 1), sq_nonneg (Real.sin (4 * x))]
-  have hc_le : Real.sin (3 * x) ^ 2 ≤ b₃ l h := by
+    nlinarith [sq_nonneg (2 * t - 1), sq_nonneg (sin (4 * x))]
+  have hc_le : sin (3 * x) ^ 2 ≤ b₃ l h := by
     unfold b₃; push_cast; rw [h3x]
     exact mul_le_mul hh (msq_le (c := 3 - 4 * h) (d := 3 - 4 * l) (by push_cast; linarith) (by push_cast; linarith))
       (sq_nonneg _) (hs0.trans hh)
   have hu_le : u ≤ ((4 * b₃ l h * bump (b₄ l h) : ℚ) : ℝ) := by
     push_cast
     have := mul_le_mul (mul_le_mul_of_nonneg_left hc_le (by norm_num : (0 : ℝ) ≤ 4))
-      (bump_le hp_le) (mul_nonneg hp0 (sub_nonneg.mpr hp1)) (by nlinarith [sq_nonneg (Real.sin (3 * x))])
+      (bump_le hp_le) (mul_nonneg hp0 (sub_nonneg.mpr hp1)) (by nlinarith [sq_nonneg (sin (3 * x))])
     linarith
   have hu0 : 0 ≤ u := mul_nonneg (mul_nonneg (by norm_num) (sq_nonneg _)) (mul_nonneg hp0 (sub_nonneg.mpr hp1))
   have hu1 : u ≤ 1 := by
-    have : Real.sin (3 * x) ^ 2 ≤ 1 := by nlinarith [Real.sin_sq_add_cos_sq (3 * x), sq_nonneg (Real.cos (3 * x))]
-    nlinarith [sq_nonneg (2 * p - 1), sq_nonneg (Real.sin (3 * x))]
-  have hLHS : 256 * t * (1 - t) * (1 - p) * (1 - 4 * (1 - p) * (1 - (1 - p)) * Real.sin (3 * x) ^ 2) *
-      (Real.sin x * Real.sin (2 * x) * Real.sin (3 * x) * Real.sin (4 * x)) ^ 2 =
+    have : sin (3 * x) ^ 2 ≤ 1 := by nlinarith [sin_sq_add_cos_sq (3 * x), sq_nonneg (cos (3 * x))]
+    nlinarith [sq_nonneg (2 * p - 1), sq_nonneg (sin (3 * x))]
+  have hLHS : 256 * t * (1 - t) * (1 - p) * (1 - 4 * (1 - p) * (1 - (1 - p)) * sin (3 * x) ^ 2) *
+      (sin x * sin (2 * x) * sin (3 * x) * sin (4 * x)) ^ 2 =
       64 * s ^ 2 * (1 - s) * (u * (1 - u)) := by
-    have : (Real.sin x * Real.sin (2 * x) * Real.sin (3 * x) * Real.sin (4 * x)) ^ 2 =
-        s * Real.sin (2 * x) ^ 2 * Real.sin (3 * x) ^ 2 * Real.sin (4 * x) ^ 2 := by dsimp [s]; ring
+    have : (sin x * sin (2 * x) * sin (3 * x) * sin (4 * x)) ^ 2 =
+        s * sin (2 * x) ^ 2 * sin (3 * x) ^ 2 * sin (4 * x) ^ 2 := by dsimp [s]; ring
     rw [this, h2x]; dsimp [u, p]; ring
   rw [hLHS]
   refine lt_of_le_of_lt ?_ (by simpa using (Rat.cast_lt (K := ℝ)).mpr hlt : (upper l h : ℝ) < 3 / 2)
